@@ -17,7 +17,7 @@ Die Vorbereitung erfolgt am Computer mit dem Desktop-Editor
 
 1. **MicroPython aufspielen:** Board per USB anschließen und in Koalino unter
    „Firmware flashen“ MicroPython installieren.
-2. **Koalino-Firmware aufspielen:** In Koalino unter „MicroPython → [MENÜPUNKT]“
+2. **Koalino-Firmware aufspielen:** In Koalino unter „MicroPython → IPad-Programmierung aufs Board spielen.
    die Firmware aufs Board übertragen. Im Deploy-Dialog den Board-Namen
    (z. B. `NIT-ESP32-01`) und ein **eigenes Passwort** festlegen. Wir empfehlen
    ein Passwort je Klasse.
@@ -75,5 +75,5 @@ Die App erhebt keine Daten. Einzelheiten stehen in der
 
 Fehler und Wünsche bitte als
 [Issue auf GitHub](https://github.com/juchemGDG/Koalino/issues) oder per E-Mail an
-[KONTAKT-E-MAIL] melden. Hilfreich sind die iPad- und App-Version, das Board und
+nitcode@mint-checker.de melden. Hilfreich sind die iPad- und App-Version, das Board und
 eine kurze Beschreibung, was passiert ist.
