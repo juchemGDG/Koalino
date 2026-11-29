@@ -138,6 +138,64 @@ das ein bewusster Kompromiss zugunsten der Einfachheit; Einzelheiten stehen in
 - Keine Werbung, keine Dritt-Tracker in den mitgelieferten Seiten (Blockly, StatPlot-Kopie,
   Hilfe); diese laden keine externen Ressourcen.
 
+## 7. Koalino für iPad
+
+Die iPad-App (App Store, „Koalino“) ist eine eigene App, nicht der Desktop-Editor.
+Für sie gilt:
+
+### Kurzfassung
+
+- **Keine Datenerhebung.** Keine Konten, keine Telemetrie, keine Absturzberichte,
+  keine Werbung, keine Drittanbieter-SDKs. In App Store Connect ist die App als
+  „Data Not Collected“ angegeben.
+- Netzwerkverbindungen entstehen nur, wenn jemand eine Web-Seite in der
+  Seitenleiste öffnet oder NIT-Bibliotheken lädt. Editor, Board, Konsole, Plotter,
+  Fehlerhinweise und Versionen laufen ohne Internet.
+- Programme bleiben auf dem iPad.
+
+### Bluetooth und Board
+
+Die App verbindet sich per Bluetooth LE nur mit Boards, die den Koalino-Dienst
+anbieten. Die Bluetooth-Berechtigung fragt sie erst ab, wenn „Board verbinden“
+geöffnet wird. Sie nutzt Bluetooth nicht im Hintergrund und bestimmt keinen
+Standort. Programme, Konsolenausgabe und Dateien (z. B. CSV-Messdaten) gehen nur
+zwischen iPad und Board hin und her.
+
+Das Board-Passwort entspricht dem WLAN-Passwort des Boards (Deploy-Dialog). Die
+Bluetooth-Verbindung ist **nicht verschlüsselt**. Wer in Funkreichweite mitschneidet,
+kann das Passwort und die übertragenen Programme lesen. Das entspricht dem
+Schutzniveau der WLAN-Variante (siehe 5.). Deshalb gehören keine personenbezogenen
+Daten in Programme oder Messdateien.
+
+### Verbindungen zu fremden Diensten
+
+| Dienst | Adresse | Wann | Anmeldung |
+|---|---|---|---|
+| ais.chat (SCHULE@BW) | app.ais-chat.schule | Einstellungen → KI-Chat → ais.chat (Standard: aus) | Ja (VIDIS) |
+| fobizz | tools.fobizz.com | Einstellungen → KI-Chat → fobizz | Ja (fobizz-Konto) |
+| PAP-Editor | pap.mint-checker.de | Seitenleiste → „Ablaufplan (PAP)“ | Nein |
+| GitHub | api.github.com, raw.githubusercontent.com | „NIT-Bibliotheken aufspielen“ (nur Downloads aus NIT_Bibliotheken) | Nein |
+
+Wie bei jedem Browser sieht der Anbieter IP-Adresse, Gerätetyp und die
+angeforderte Seite. Seine Datenschutzerklärung gilt. Die Seiten laufen in einem
+**nicht dauerhaften Datenspeicher** (`WKWebsiteDataStore.nonPersistent`): keine
+Cookies, kein Cache, kein Verlauf. Nach dem Beenden der App sind alle Personen
+abgemeldet, was auf geteilten Schul-iPads wichtig ist. Die App liest keine
+Seiteninhalte, füllt keine Formulare aus und speichert keine Zugangsdaten.
+„Code an Chat“ kopiert das Programm nur in die Zwischenablage. Eingefügt wird es
+von Hand. Fremde Links öffnen sich in Safari.
+
+### Lokal gespeicherte Daten
+
+| Inhalt | Ort | Personenbezug | Löschen |
+|---|---|---|---|
+| Programme (`.py`), Ablaufpläne (`.pap.json`), vom Board geholte CSV-Dateien | Dokumente-Ordner der App (sichtbar in der Dateien-App) | Inhalt der Schülerprogramme | in der App oder in der Dateien-App |
+| Versionen (max. 50 je Programm) und PAP-Bilder | Application Support der App, **von der Gerätesicherung ausgenommen** | Inhalt der Schülerprogramme | mit dem Programm oder durch Löschen der App |
+| Board-Passwörter | Schlüsselbund (Keychain) des iPads | keiner | durch Löschen der App |
+| Einstellungen (zuletzt genutztes Board und Programm, gewählter Chat) | App-Einstellungen | keiner | durch Löschen der App |
+
+Wenn die App gelöscht wird, verschwinden alle diese Daten vom iPad.
+
 ## Änderungen
 
 | Datum | Änderung |
