@@ -1,6 +1,6 @@
 # Datenschutz in Koalino
 
-Stand: Koalino 1.16.0, Entwicklungsstand nach dem Code-Check vom November 2026. Dieses Dokument richtet sich an Lehrkräfte und
+Stand: Koalino 1.16.2, Entwicklungsstand nach dem Code-Check vom November 2026. Dieses Dokument richtet sich an Lehrkräfte und
 Administratorinnen und Administratoren, die Koalino an einer Schule einsetzen. Es
 beschreibt sachlich, welche Daten das Programm wohin schickt und was es lokal
 speichert. Es ist keine Rechtsberatung und ersetzt nicht die Prüfung durch die
@@ -119,13 +119,74 @@ entfernen.
 
 ## 5. ESP32-Standalone-Firmware (iPad-Programmierung)
 
-Das Board öffnet ein eigenes WLAN (`NIT-ESP32-…` bzw. `NIT-PICO-…`) und führt Code
-aus, der per Web-Oberfläche geschickt wird. Es gibt keine Verbindung zum Schulnetz
-oder ins Internet. Jede Person im WLAN des Boards kann Code darauf ausführen. Das
-Standardpasswort steht öffentlich im Repository; beim Aufspielen lässt sich im
-Deploy-Dialog ein eigenes setzen (je Klasse empfohlen). Für den Klassenraum ist
-das ein bewusster Kompromiss zugunsten der Einfachheit; Einzelheiten stehen in
-`firmware/README.md`, Abschnitt „Sicherheit“.
+Das Board ist je nach Funkmodus (Deploy-Dialog) über ein eigenes **WLAN**
+(`NIT-ESP32-…` bzw. `NIT-PICO-…`, Weboberfläche), über **Bluetooth LE** (für die
+Koalino-iPad-App und Koalino am Rechner) oder über beides erreichbar. In allen Fällen gilt:
+
+- **Keine Verbindung zum Schulnetz oder ins Internet.** Das Board spricht nur mit
+  dem Gerät, das direkt mit ihm verbunden ist. Es gibt keinen Server und keine Cloud.
+- Übertragen werden Programmcode, die Konsolenausgabe und, über den Dateizugriff,
+  Dateien auf dem Board (siehe unten).
+- Zugang hat, wer das Passwort kennt (für WLAN und Bluetooth dasselbe). Das
+  Standardpasswort steht öffentlich im Repository; beim Aufspielen lässt sich im
+  Deploy-Dialog ein eigenes setzen (je Klasse empfohlen).
+- Für den Klassenraum ist das ein bewusster Kompromiss zugunsten der Einfachheit;
+  Einzelheiten stehen in `firmware/README.md` und `docs/ble_protokoll.md`
+  (Abschnitt „Sicherheit“).
+
+**WLAN:** Das WLAN des Boards ist mit WPA2 verschlüsselt. Um das iPad nicht aus dem
+Schul-WLAN zu werfen, beantwortet das Board die Internet-Prüfanfragen der
+Betriebssysteme selbst mit „alles in Ordnung“. Diese Anfragen verlassen das Board
+nicht.
+
+**Bluetooth:**
+
+- Das Board sendet seinen Namen (z. B. `NIT-ESP32-01`), damit die App es findet,
+  aber keine personenbezogenen Angaben.
+- Es nimmt immer nur **eine** Verbindung an.
+- Die Bluetooth-Verbindung ist **nicht verschlüsselt**. Wer in Funkreichweite
+  (einige Meter bis ca. 30 m) mit passender Technik mitschneidet, kann Passwort,
+  Code, Ausgabe und übertragene Dateien lesen. Das ist schwächer als die
+  WLAN-Variante.
+- Für Schülerprogramme und Sensorwerte ist das vertretbar. **Personenbezogene
+  Daten** (Namen, Gesundheitswerte wie Puls einzelner Kinder o. Ä.) sollten
+  deshalb weder in Programmen noch in Messdateien stehen.
+
+**Was auf dem Board liegen bleibt:**
+
+| Inhalt | Wo | Wie lange |
+|---|---|---|
+| Letztes ausgeführtes Programm | `user_code.py` im Flash | bis zum nächsten Programmstart |
+| Konsolenausgabe (bis 800 Zeilen) | Arbeitsspeicher | bis zum nächsten Programmstart oder Neustart. Wer sich als Nächstes anmeldet, bekommt sie angezeigt |
+| Dateien, die Programme schreiben (z. B. `messung.csv`) | Flash | bis sie gelöscht werden. Erneutes Aufspielen der Firmware löscht sie **nicht** |
+
+Wird ein Board an eine andere Gruppe oder Klasse weitergegeben, sollten die
+Messdateien vorher gelöscht werden (iPad-App oder Thonny).
+
+**Dateizugriff über Bluetooth (ab 1.16.1):**
+
+- Die iPad-App kann nach der Anmeldung Dateien auf dem Board auflisten, aufs iPad
+  holen, löschen und aufspielen (z. B. Bibliotheken nach `/lib`).
+- Lesen kann sie **alle** Dateien des Boards, auch `ap_password.txt`; das Passwort
+  kennt die angemeldete Person ohnehin.
+- Überschreiben und Löschen der Firmware-Dateien sperrt das Board. Das schützt vor
+  versehentlichem Aussperren, ist aber kein Zugriffsschutz für Daten.
+- Solange ein Programm läuft, sind die Dateibefehle gesperrt.
+- Koalino am Rechner kann sich genauso verbinden („Bluetooth-Board verbinden …“ in der
+  Geräte-Auswahl) und hat dann dieselben Rechte. Es sucht nur nach Boards, solange der
+  Dialog offen ist, und speichert weder das Passwort noch gefundene Geräte.
+
+**Auf dem iPad:**
+
+- Vom Board geholte Dateien legt die Koalino-iPad-App im Ordner „Vom Board“ ihrer
+  Dokumente ab. Sie sind in der Dateien-App sichtbar und gehören zur iCloud- bzw.
+  Gerätesicherung, wenn diese auf dem iPad eingeschaltet ist.
+- Die App selbst schickt sie nirgendwohin.
+- Online-Dienste der App (ais.chat, fobizz, PAP-Editor, Bibliotheks-Download von
+  GitHub) erhalten Code oder Messwerte nur, wenn eine Person sie dort
+  hineinkopiert.
+- Dieses Dokument behandelt Koalino am Rechner und die Firmware der Boards. Eine
+  eigene Datenschutzbeschreibung der iPad-App steht noch aus.
 
 ## 6. Nicht enthalten
 
@@ -138,66 +199,10 @@ das ein bewusster Kompromiss zugunsten der Einfachheit; Einzelheiten stehen in
 - Keine Werbung, keine Dritt-Tracker in den mitgelieferten Seiten (Blockly, StatPlot-Kopie,
   Hilfe); diese laden keine externen Ressourcen.
 
-## 7. Koalino für iPad
-
-Die iPad-App (App Store, „Koalino“) ist eine eigene App, nicht der Desktop-Editor.
-Für sie gilt:
-
-### Kurzfassung
-
-- **Keine Datenerhebung.** Keine Konten, keine Telemetrie, keine Absturzberichte,
-  keine Werbung, keine Drittanbieter-SDKs. In App Store Connect ist die App als
-  „Data Not Collected“ angegeben.
-- Netzwerkverbindungen entstehen nur, wenn jemand eine Web-Seite in der
-  Seitenleiste öffnet oder NIT-Bibliotheken lädt. Editor, Board, Konsole, Plotter,
-  Fehlerhinweise und Versionen laufen ohne Internet.
-- Programme bleiben auf dem iPad.
-
-### Bluetooth und Board
-
-Die App verbindet sich per Bluetooth LE nur mit Boards, die den Koalino-Dienst
-anbieten. Die Bluetooth-Berechtigung fragt sie erst ab, wenn „Board verbinden“
-geöffnet wird. Sie nutzt Bluetooth nicht im Hintergrund und bestimmt keinen
-Standort. Programme, Konsolenausgabe und Dateien (z. B. CSV-Messdaten) gehen nur
-zwischen iPad und Board hin und her.
-
-Das Board-Passwort entspricht dem WLAN-Passwort des Boards (Deploy-Dialog). Die
-Bluetooth-Verbindung ist **nicht verschlüsselt**. Wer in Funkreichweite mitschneidet,
-kann das Passwort und die übertragenen Programme lesen. Das entspricht dem
-Schutzniveau der WLAN-Variante (siehe 5.). Deshalb gehören keine personenbezogenen
-Daten in Programme oder Messdateien.
-
-### Verbindungen zu fremden Diensten
-
-| Dienst | Adresse | Wann | Anmeldung |
-|---|---|---|---|
-| ais.chat (SCHULE@BW) | app.ais-chat.schule | Einstellungen → KI-Chat → ais.chat (Standard: aus) | Ja (VIDIS) |
-| fobizz | tools.fobizz.com | Einstellungen → KI-Chat → fobizz | Ja (fobizz-Konto) |
-| PAP-Editor | pap.mint-checker.de | Seitenleiste → „Ablaufplan (PAP)“ | Nein |
-| GitHub | api.github.com, raw.githubusercontent.com | „NIT-Bibliotheken aufspielen“ (nur Downloads aus NIT_Bibliotheken) | Nein |
-
-Wie bei jedem Browser sieht der Anbieter IP-Adresse, Gerätetyp und die
-angeforderte Seite. Seine Datenschutzerklärung gilt. Die Seiten laufen in einem
-**nicht dauerhaften Datenspeicher** (`WKWebsiteDataStore.nonPersistent`): keine
-Cookies, kein Cache, kein Verlauf. Nach dem Beenden der App sind alle Personen
-abgemeldet, was auf geteilten Schul-iPads wichtig ist. Die App liest keine
-Seiteninhalte, füllt keine Formulare aus und speichert keine Zugangsdaten.
-„Code an Chat“ kopiert das Programm nur in die Zwischenablage. Eingefügt wird es
-von Hand. Fremde Links öffnen sich in Safari.
-
-### Lokal gespeicherte Daten
-
-| Inhalt | Ort | Personenbezug | Löschen |
-|---|---|---|---|
-| Programme (`.py`), Ablaufpläne (`.pap.json`), vom Board geholte CSV-Dateien | Dokumente-Ordner der App (sichtbar in der Dateien-App) | Inhalt der Schülerprogramme | in der App oder in der Dateien-App |
-| Versionen (max. 50 je Programm) und PAP-Bilder | Application Support der App, **von der Gerätesicherung ausgenommen** | Inhalt der Schülerprogramme | mit dem Programm oder durch Löschen der App |
-| Board-Passwörter | Schlüsselbund (Keychain) des iPads | keiner | durch Löschen der App |
-| Einstellungen (zuletzt genutztes Board und Programm, gewählter Chat) | App-Einstellungen | keiner | durch Löschen der App |
-
-Wenn die App gelöscht wird, verschwinden alle diese Daten vom iPad.
-
 ## Änderungen
 
 | Datum | Änderung |
 |---|---|
 | 2026-11-09 | Erstfassung nach dem Code-Check (docs/code_review_2026-11.md). Löschfristen für Offline-Kopien und Stände aktiviert, IP-Adresse aus dem Fehlerbericht entfernt, Ollama-Pfad entfernt. Neu: Abschnitt „Lokale Daten“ in den Einstellungen und Option „Datenauswertung immer offline“. |
+| 2026-11-29 | Version 1.16.1: Abschnitt 5 um Bluetooth (iPad-App), Dateizugriff über Bluetooth, auf dem Board verbleibende Daten und den Weg der Dateien auf dem iPad ergänzt. |
+| 2026-12-03 | Version 1.16.2: Abschnitt 5: Koalino am Rechner kann Boards ebenfalls über Bluetooth programmieren. |
